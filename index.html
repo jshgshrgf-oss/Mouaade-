@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouaade Web | إبداع بلا حدود</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #00d2ff; --secondary: #3a7bd5; --dark: #0f172a; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: #0f172a; color: var(--white); min-height: 100vh; overflow-x: hidden; }
+        
+        .hero { padding: 60px 5% 100px; text-align: center; background: radial-gradient(circle at top, #1e293b, #0f172a); }
+        .hero h1 { font-size: 3.5rem; font-weight: 900; background: linear-gradient(to left, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .container { max-width: 700px; margin: -60px auto 50px; padding: 0 20px; }
+        .glass-card { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; padding: 35px; box-shadow: 0 25px 45px rgba(0,0,0,0.5); }
+        
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: var(--primary); }
+        input, select, textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; margin-bottom: 20px; font-size: 1rem; outline: none; transition: 0.3s; }
+        input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 210, 255, 0.2); }
+
+        .btn-tg { background: linear-gradient(45deg, #0088cc, #00d2ff); color: white; border: none; padding: 18px; border-radius: 12px; font-weight: 900; width: 100%; cursor: pointer; font-size: 1.2rem; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-tg:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 136, 204, 0.4); }
+        .btn-tg:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .success-msg { display: none; background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 15px; border-radius: 10px; text-align: center; margin-top: 15px; border: 1px solid #22c55e; }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>MOUAADE WEB</h1>
+    <p>بوابتك للحلول الرقمية الأكثر تطوراً</p>
+</div>
+
+<div class="container">
+    <div class="glass-card">
+        <h2 style="margin-bottom: 25px;"><i class="fas fa-paper-plane"></i> طلب مشروع جديد</h2>
+        
+        <label>اسمك الكريم</label>
+        <input type="text" id="tg_name" placeholder="مثلاً: معاد بن علي">
+        
+        <label>رقم الواتساب الخاص بك</label>
+        <input type="tel" id="tg_whatsapp" placeholder="+213XXXXXXXXX">
+        
+        <label>الخدمة المطلوبة</label>
+        <select id="tg_service">
+            <option>تصميم موقع شركة احترافي</option>
+            <option>إنشاء متجر إلكتروني متكامل</option>
+            <option>تطوير نظام ويب مخصص</option>
+            <option>استشارة تقنية</option>
+        </select>
+        
+        <label>تفاصيل المشروع</label>
+        <textarea id="tg_details" rows="4" placeholder="كيف يمكن لـ Mouaade Web مساعدتك؟"></textarea>
+        
+        <button class="btn-tg" id="submitBtn" onclick="sendToTelegram()">
+            <i class="fab fa-telegram-plane"></i> إرسال الطلب الآن
+        </button>
+
+        <div id="statusMsg" class="success-msg">✅ تم إرسال طلبك بنجاح! ستصلك رسالة عبر تليجرام الإدارة فوراً.</div>
+    </div>
+</div>
+
+<script>
+    // الإعدادات التي قدمتها أنت
+    const TG_TOKEN = "8614089492:AAGVmfb-QFTZZXNkIYTpx3TfzQRyReg-ld8"; 
+    const TG_CHAT_ID = "8546402623"; 
+
+    function sendToTelegram() {
+        const name = document.getElementById('tg_name').value;
+        const wa = document.getElementById('tg_whatsapp').value;
+        const service = document.getElementById('tg_service').value;
+        const details = document.getElementById('tg_details').value;
+        const btn = document.getElementById('submitBtn');
+        const status = document.getElementById('statusMsg');
+
+        if(!name || !wa || !details) {
+            alert("يرجى إدخال كافة المعلومات المطلوبة.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> جاري إرسال البيانات...';
+
+        const message = `
+🚀 *تنبيه: طلب مشروع جديد!*
+--------------------------
+👤 *العميل:* ${name}
+📱 *واتساب:* [${wa}](https://wa.me/${wa.replace(/\s+/g, '')})
+🛠 *الخدمة:* ${service}
+📝 *التفاصيل:* ${details}
+--------------------------
+🕒 *الوقت:* ${new Date().toLocaleString('ar-EG')}
+        `;
+
+        fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TG_CHAT_ID,
+                text: message,
+                parse_mode: 'Markdown'
+            })
+        })
+        .then(res => {
+            if(res.ok) {
+                status.style.display = 'block';
+                btn.style.display = 'none';
+                // مسح البيانات بعد الإرسال الناجح
+                document.getElementById('tg_name').value = "";
+                document.getElementById('tg_whatsapp').value = "";
+                document.getElementById('tg_details').value = "";
+            } else {
+                alert("حدث خطأ في الإرسال. تأكد من أنك بدأت المحادثة مع البوت أولاً.");
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fab fa-telegram-plane"></i> إرسال الطلب الآن';
+            }
+        })
+        .catch(err => {
+            alert("فشل الاتصال بالخادم.");
+            btn.disabled = false;
+        });
+    }
+</script>
+</body>
+</html>
